@@ -1,6 +1,9 @@
 // Step 3: NewsProvider - keeps the news and gives them to the whole app through NewsContext.
 // It is already used in main.jsx: <NewsProvider><App /></NewsProvider>
-
+import { NEWS_URL } from "../config"
+import useFetch from "../hooks/useFetch"
+import { useState } from "react"
+import { NewsContext } from "./NewsContext"
 /**
  * Gives through the context: { stories, loading, addStory }
  *   stories  - the stories you created + the articles from the API (data.articles), the new ones first
@@ -12,5 +15,13 @@ export default function NewsProvider({ children }) {
   // TODO: useState for the stories you create by hand
   // TODO: addStory(story) - puts the new story first
   // TODO: return <NewsContext.Provider value={{ stories, loading, addStory }}>{children}</NewsContext.Provider>
-  return children
+  const { data, loading } = useFetch(NEWS_URL)
+  
+  const [createdStories, setCreatedStories] = useState([]);
+  function addStory(story) {
+    setCreatedStories(prev => [story, ...prev]);
+  }
+  const stories = [...createdStories, ...(data?.articles ?? [])];
+  return <NewsContext.Provider value={{ stories, loading, addStory }}>{children}</NewsContext.Provider>
+
 }
